@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chalom Bayit — Ce qui se brise peut devenir lumière</title>
+<meta name="description" content="Chalom Bayit — accompagnement conjugal. Un chemin, pas une thérapie de plus.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;1,8..60,400;1,8..60,500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ---- Design tokens ---- */
+  :root{
+    --ink:#14151f;
+    --ink2:#1b1d30;
+    --ink3:#23253c;
+    --gold:#c9a15c;
+    --goldlight:#e4c98a;
+    --parchment:#efe9dd;
+    --parchmentdim:#c9c3b6;
+    --olive:#5c6b47;
+    scroll-behavior:smooth;
+  }
+  @media (prefers-reduced-motion: reduce){
+    :root{ scroll-behavior:auto; }
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  img,svg{ display:block; max-width:100%; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+
+  html, body{
+    background:var(--ink) !important;
+    color:var(--parchment);
+    font-family:'Source Serif 4', Georgia, serif;
+    font-weight:300;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{ background:var(--gold); color:var(--ink); }
+
+  /* Instrument Serif has no weight axis — it's a single elegant light weight, with a distinct italic cut */
+  h1,h2,h3{ font-family:'Instrument Serif', Georgia, serif; font-weight:400; line-height:1.05; }
+  .italic{ font-style:italic; }
+  .gold{ color:var(--gold); }
+  .dim{ color:var(--parchmentdim); }
+
+  .eyebrow{
+    font-family:'Space Mono', 'Courier New', monospace;
+    letter-spacing:.22em; text-transform:uppercase; font-size:.72rem;
+  }
+
+  .wrap{ max-width:1240px; margin:0 auto; padding:0 24px; }
+  @media (min-width:768px){ .wrap{ padding:0 40px; } }
+
+  .hairline{ height:1px; background:linear-gradient(to right, transparent, rgba(201,161,92,.5), transparent); max-width:1240px; margin:0 auto; }
+
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:40; opacity:.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---- The seam ---- */
+  .seam-track{ position:fixed; left:22px; top:0; bottom:0; width:2px; z-index:30; background:rgba(239,233,221,.08); }
+  .seam-fill{ position:absolute; left:0; top:0; width:100%; height:0%; background:linear-gradient(to bottom, var(--goldlight), var(--gold)); box-shadow:0 0 12px 1px rgba(201,161,92,.55); transition:height .08s linear; }
+  .seam-dot{ position:absolute; left:50%; transform:translate(-50%,-50%); width:9px; height:9px; border-radius:50%; background:var(--parchment); box-shadow:0 0 10px 3px rgba(228,201,138,.8); top:0%; }
+  @media (max-width:767px){ .seam-track{ left:10px; } }
+
+  .reveal{ opacity:0; transform:translateY(28px); transition:opacity .9s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1); }
+  .reveal.is-in{ opacity:1; transform:translateY(0); }
+  .d1{ transition-delay:.08s; } .d2{ transition-delay:.16s; } .d3{ transition-delay:.24s; }
+
+  .crack-svg path{ fill:none; stroke:var(--gold); stroke-width:1.4; }
+  .tree-line{ stroke:var(--olive); fill:none; }
+  .illus-line{ stroke:var(--parchmentdim); fill:none; stroke-width:1.3; opacity:.55; }
+  .illus-gold{ stroke:var(--gold); fill:none; stroke-width:1.6; }
+  .illus-olive{ stroke:var(--olive); fill:none; stroke-width:1.3; opacity:.7; }
+
+  header{ position:fixed; top:0; left:0; right:0; z-index:50; background:rgba(20,21,31,.72); backdrop-filter:blur(6px); }
+  .nav-inner{ display:flex; align-items:center; justify-content:space-between; padding:20px 24px; }
+  @media (min-width:768px){ .nav-inner{ padding:20px 40px; } }
+  .logo{ display:flex; align-items:center; gap:12px; }
+  .logo span{ font-family:'Instrument Serif', serif; font-style:italic; letter-spacing:.02em; font-size:1.25rem; }
+  nav.links{ display:none; gap:36px; align-items:center; }
+  @media (min-width:768px){ nav.links{ display:flex; } }
+  .nav-link{ position:relative; color:var(--parchmentdim); transition:color .25s; }
+  .nav-link::after{ content:''; position:absolute; left:0; bottom:-4px; width:0; height:1px; background:var(--gold); transition:width .35s cubic-bezier(.22,1,.36,1); }
+  .nav-link:hover{ color:var(--gold); }
+  .nav-link:hover::after{ width:100%; }
+  .btn-outline{ border:1px solid rgba(201,161,92,.5); color:var(--gold); padding:10px 20px; transition:background .3s,color .3s; }
+  .btn-outline:hover{ background:var(--gold); color:var(--ink); }
+
+  .btn-gold{ position:relative; display:inline-block; overflow:hidden; background:var(--gold); color:var(--ink); padding:16px 32px; z-index:1; }
+  .btn-gold::after{ content:''; position:absolute; inset:0; background:var(--goldlight); transform:scaleX(0); transform-origin:left; transition:transform .45s cubic-bezier(.22,1,.36,1); z-index:-1; }
+  .btn-gold:hover::after{ transform:scaleX(1); }
+
+  /* ---- Hero ---- */
+  #hero{ position:relative; min-height:100vh; display:flex; align-items:center; overflow:hidden; padding:140px 24px 80px; }
+  @media (min-width:768px){ #hero{ padding:140px 40px 80px; } }
+  .hero-bg{ position:absolute; inset:0; width:100%; height:100%; opacity:.16; }
+  .hero-couple{ position:absolute; right:-40px; bottom:-20px; width:420px; opacity:.14; }
+  @media (max-width:900px){ .hero-couple{ display:none; } }
+  .hero-grid{ position:relative; max-width:1240px; margin:0 auto; width:100%; display:grid; grid-template-columns:1fr; gap:32px; align-items:end; }
+  @media (min-width:900px){ .hero-grid{ grid-template-columns:9fr 3fr; } }
+  h1.hero-title{ font-size:14vw; line-height:.98; }
+  @media (min-width:768px){ h1.hero-title{ font-size:5.8rem; } }
+  .hero-sub{ margin-top:36px; max-width:560px; font-size:1.2rem; color:var(--parchmentdim); font-weight:300; line-height:1.6; }
+  .hero-cta{ margin-top:44px; display:flex; flex-wrap:wrap; align-items:center; gap:28px; }
+  .hero-side p{ font-family:'Instrument Serif',serif; font-style:italic; color:var(--parchmentdim); font-size:1.15rem; line-height:1.6; border-left:1px solid rgba(201,161,92,.3); padding-left:20px; }
+  .hero-loc{ position:absolute; bottom:32px; left:24px; }
+  @media (min-width:768px){ .hero-loc{ left:40px; } }
+
+  section{ padding:96px 24px; position:relative; }
+  @media (min-width:768px){ section{ padding:150px 40px; } }
+  .bg2{ background:var(--ink2); }
+  .lead{ max-width:640px; margin-bottom:72px; }
+  .lead h2{ font-size:2.6rem; font-weight:400; }
+  @media (min-width:768px){ .lead h2{ font-size:3.8rem; } }
+  .lead p.desc{ margin-top:20px; color:var(--parchmentdim); font-size:1.15rem; line-height:1.6; }
+
+  /* ---- Approche: lead + vase illustration side by side ---- */
+  .approche-head{ display:grid; grid-template-columns:1fr; gap:40px; align-items:end; margin-bottom:72px; }
+  @media (min-width:900px){ .approche-head{ grid-template-columns:7fr 3fr; } }
+  .vase-wrap{ display:flex; justify-content:center; }
+  .vase-wrap svg{ width:150px; }
+  @media (min-width:900px){ .vase-wrap svg{ width:190px; } }
+
+  .grid3{ display:grid; grid-template-columns:1fr; gap:1px; background:rgba(201,161,92,.15); }
+  @media (min-width:768px){ .grid3{ grid-template-columns:repeat(3,1fr); } }
+  .grid3 .cell{ background:var(--ink); padding:44px 40px; }
+  .cell .letter{ font-family:'Instrument Serif',serif; font-size:2.8rem; color:rgba(201,161,92,.7); margin-bottom:22px; }
+  .cell h3{ font-size:1.5rem; margin-bottom:16px; font-weight:400; }
+  .cell p{ color:var(--parchmentdim); line-height:1.65; font-weight:300; }
+
+  /* ---- Harmony divider ---- */
+  .harmony-divider{ display:flex; justify-content:center; padding:0 24px; margin:0 auto; max-width:1240px; }
+  .harmony-divider svg{ width:220px; opacity:.65; }
+
+  .stage{ display:grid; grid-template-columns:1fr; gap:16px; padding:40px 0; border-top:1px solid rgba(201,161,92,.15); align-items:center; }
+  @media (min-width:768px){ .stage{ grid-template-columns:3fr 6fr 3fr; gap:36px; } }
+  .stage:last-child{ border-bottom:1px solid rgba(201,161,92,.15); }
+  .stage .name{ font-family:'Instrument Serif',serif; font-style:italic; font-size:1.9rem; color:var(--gold); display:flex; align-items:center; gap:14px; }
+  .stage .name svg{ width:30px; opacity:.85; }
+  .stage .desc{ color:var(--parchmentdim); font-weight:300; line-height:1.65; }
+  .stage .when{ color:rgba(201,195,182,.5); }
+  @media (min-width:768px){ .stage .when{ text-align:right; } }
+
+  .grid2{ display:grid; grid-template-columns:1fr; gap:24px; }
+  @media (min-width:768px){ .grid2{ grid-template-columns:1fr 1fr; } }
+  .shard{ background:linear-gradient(160deg, rgba(239,233,221,.04), rgba(239,233,221,.01)); border:1px solid rgba(201,161,92,.18); padding:44px 40px; transition:border-color .3s; }
+  .shard:hover{ border-color:rgba(201,161,92,.45); }
+  .shard h3{ font-size:1.5rem; margin:16px 0; font-weight:400; }
+  .shard p{ color:var(--parchmentdim); font-weight:300; line-height:1.65; }
+  .shard-wide{ margin-top:24px; display:flex; flex-direction:column; gap:20px; }
+  @media (min-width:768px){ .shard-wide{ flex-direction:row; align-items:center; gap:40px; } }
+  .shard-wide .third{ flex:0 0 auto; }
+  @media (min-width:768px){ .shard-wide .third{ width:30%; } }
+  .shard-wide .two-third{ color:var(--parchmentdim); font-weight:300; line-height:1.65; }
+
+  .grid3b{ display:grid; grid-template-columns:1fr; gap:36px; }
+  @media (min-width:768px){ .grid3b{ grid-template-columns:repeat(3,1fr); } }
+  .shard-quote{ background:var(--ink3); border:1px solid rgba(201,161,92,.2); padding:34px 32px; clip-path:polygon(0 6%, 96% 0, 100% 92%, 4% 100%); }
+  .shard-quote p{ font-family:'Instrument Serif',serif; font-style:italic; font-size:1.3rem; line-height:1.5; color:var(--parchment); }
+  .quote-attr{ margin-top:16px; color:rgba(201,195,182,.6); }
+  @media (min-width:768px){ .offset-up{ margin-top:56px; } }
+
+  .team-grid{ display:grid; grid-template-columns:1fr; gap:48px; }
+  @media (min-width:768px){ .team-grid{ grid-template-columns:1fr 1fr; gap:64px; } }
+  .team-card{ display:flex; gap:24px; }
+  .avatar{ width:96px; height:96px; flex:none; border-radius:50%; background:var(--ink3); border:1px solid rgba(201,161,92,.3); display:flex; align-items:center; justify-content:center; }
+  .team-card h3{ font-size:1.6rem; margin-bottom:4px; font-weight:400; }
+  .team-card p{ color:var(--parchmentdim); font-weight:300; line-height:1.65; }
+
+  .journal-card{ background:var(--ink2); padding:40px; display:block; transition:background .3s; }
+  .journal-card:hover{ background:var(--ink3); }
+  .journal-card:hover h3{ color:var(--gold); }
+  .journal-card h3{ font-size:1.4rem; margin:16px 0; font-weight:400; transition:color .3s; }
+  .journal-card p{ color:var(--parchmentdim); font-size:.95rem; line-height:1.6; font-weight:300; }
+
+  .contact-wrap{ max-width:760px; margin:0 auto; position:relative; }
+  .contact-illus{ display:flex; justify-content:center; margin-bottom:28px; }
+  .contact-illus svg{ width:100px; opacity:.7; }
+  label{ display:block; margin-bottom:12px; color:rgba(201,195,182,.6); }
+  input, textarea{
+    width:100%; background:transparent; border:none; border-bottom:1px solid rgba(239,233,221,.25);
+    color:var(--parchment); font-family:'Source Serif 4',serif; font-size:1.15rem; font-weight:300;
+    padding:8px 0; font-style:normal;
+  }
+  input:focus, textarea:focus{ outline:none; border-bottom-color:var(--gold); }
+  input::placeholder, textarea::placeholder{ color:rgba(201,195,182,.5); }
+  textarea{ resize:none; }
+  .form-row{ display:grid; grid-template-columns:1fr; gap:30px; margin-bottom:40px; }
+  @media (min-width:768px){ .form-row{ grid-template-columns:1fr 1fr; } }
+  .field{ margin-bottom:40px; }
+  .hidden{ display:none; }
+  .thanks-title{ font-family:'Instrument Serif',serif; font-style:italic; font-size:1.8rem; color:var(--gold); }
+  .thanks-body{ color:var(--parchmentdim); margin-top:12px; font-weight:300; }
+
+  footer{ padding:56px 24px; border-top:1px solid rgba(201,161,92,.1); }
+  @media (min-width:768px){ footer{ padding:56px 40px; } }
+  .footer-inner{ max-width:1240px; margin:0 auto; display:flex; flex-direction:column; gap:22px; align-items:flex-start; }
+  @media (min-width:768px){ .footer-inner{ flex-direction:row; justify-content:space-between; align-items:center; } }
+  .footer-logo{ display:flex; align-items:center; gap:10px; font-family:'Instrument Serif',serif; font-style:italic; }
+  .footer-dim{ color:rgba(201,195,182,.5); }
+
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-track{ background:var(--ink); }
+  ::-webkit-scrollbar-thumb{ background:#3a3c56; border-radius:6px; }
+</style>
+</head>
+
+<body>
+
+<div class="grain"></div>
+
+<div class="seam-track">
+  <div class="seam-fill" id="seamFill"></div>
+  <div class="seam-dot" id="seamDot"></div>
+</div>
+
+<header>
+  <div class="nav-inner">
+    <a href="#hero" class="logo">
+      <svg width="26" height="26" viewBox="0 0 26 26"><path d="M2 22 C 8 18, 6 10, 13 8 C 20 6, 18 2, 24 2" class="crack-svg" stroke-linecap="round"/></svg>
+      <span>Chalom&nbsp;Bayit</span>
+    </a>
+    <nav class="links eyebrow">
+      <a href="#approche" class="nav-link">Approche</a>
+      <a href="#parcours" class="nav-link">Parcours</a>
+      <a href="#accompagnements" class="nav-link">Portes</a>
+      <a href="#equipe" class="nav-link">Équipe</a>
+      <a href="#journal" class="nav-link">Journal</a>
+    </nav>
+    <a href="#contact" class="btn-outline eyebrow">Écrire</a>
+  </div>
+</header>
+
+<!-- 1. HERO -->
+<section id="hero">
+  <svg class="hero-bg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+    <path d="M300 900 C 320 700, 260 600, 340 480 C 400 390, 320 300, 380 150" class="tree-line" stroke-width="2"/>
+    <path d="M900 900 C 880 680, 950 560, 860 460 C 800 380, 880 280, 820 120" class="tree-line" stroke-width="2"/>
+    <path d="M340 480 C 460 440, 560 470, 640 420" class="tree-line" stroke-width="1.2"/>
+    <path d="M860 460 C 740 430, 660 460, 620 410" class="tree-line" stroke-width="1.2"/>
+  </svg>
+
+  <!-- couple: two continuous-line silhouettes leaning together -->
+  <svg class="hero-couple" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
+    <path class="illus-line" d="M120 420 C 100 320, 90 260, 110 210 C 90 190, 84 150, 108 122 C 128 98, 168 96, 186 120 C 204 96, 244 96, 264 122 C 288 150, 282 190, 262 210 C 284 260, 274 320, 254 420"/>
+    <path class="illus-gold" d="M150 130 C 165 118, 185 118, 197 130" stroke-width="1.4"/>
+    <path class="illus-line" d="M180 420 L180 250 C 180 220, 196 220, 196 250 L196 420"/>
+  </svg>
+
+  <div class="hero-grid">
+    <div>
+      <p class="eyebrow gold" style="margin-bottom:24px; font-family:'Source Serif 4',serif; direction:rtl; letter-spacing:normal; text-transform:none; font-size:.95rem;">שָׁלוֹם בַּיִת · metapelet zougi</p>
+      <h1 class="hero-title">
+        Ce qui se brise<br>
+        <span class="italic gold">peut devenir</span><br>
+        lumière.
+      </h1>
+      <p class="hero-sub">
+        Chalom Bayit n'est pas une thérapie de couple comme les autres.
+        C'est un lieu où l'on n'essaie pas d'effacer la fissure —
+        on apprend à la remplir d'or.
+      </p>
+      <div class="hero-cta">
+        <a href="#contact" class="btn-gold eyebrow">Commencer le chemin</a>
+        <a href="#approche" class="eyebrow dim">↓ Notre approche</a>
+      </div>
+    </div>
+    <div class="hero-side">
+      <p>« Une maison ne tient pas parce qu'elle n'a jamais tremblé.
+      Elle tient parce que quelqu'un, un jour, a su la réparer. »</p>
+    </div>
+  </div>
+
+  <div class="hero-loc eyebrow footer-dim">Haïfa · Tel Aviv · Jérusalem — et à distance</div>
+</section>
+
+<div class="hairline"></div>
+
+<!-- 2. NOTRE APPROCHE -->
+<section id="approche">
+  <div class="wrap">
+    <div class="approche-head">
+      <div class="lead reveal" style="margin-bottom:0;">
+        <p class="eyebrow gold" style="margin-bottom:16px;">Notre approche</p>
+        <h2>Nous ne réparons pas les couples.<br><span class="italic gold">Nous leur apprenons à se réparer.</span></h2>
+      </div>
+      <div class="vase-wrap reveal d1">
+        <!-- kintsugi vase: dim outline, gold seams -->
+        <svg viewBox="0 0 160 240" xmlns="http://www.w3.org/2000/svg">
+          <path class="illus-line" d="M60 10 C 60 4, 100 4, 100 10 L 104 40 C 128 70, 140 100, 140 140 C 140 195, 112 230, 80 230 C 48 230, 20 195, 20 140 C 20 100, 32 70, 56 40 Z"/>
+          <path class="illus-gold" d="M70 12 C 65 50, 90 70, 78 110 C 70 140, 100 160, 90 200"/>
+          <path class="illus-gold" d="M40 90 C 55 96, 60 112, 50 128 C 44 138, 58 148, 66 158"/>
+          <path class="illus-olive" d="M108 60 C 118 90, 118 120, 106 150" stroke-width="1"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="cell reveal d1">
+        <p class="letter">א</p>
+        <h3>La fissure n'est pas la fin</h3>
+        <p>On vient souvent nous voir en pensant que quelque chose s'est cassé pour de bon.
+        Mais un vase fissuré reste un vase. Ce qui vous a menés jusqu'ici
+        n'est pas la preuve d'un échec — c'est le début d'un vrai récit à deux.</p>
+      </div>
+      <div class="cell reveal d2">
+        <p class="letter">ב</p>
+        <h3>L'or ne cache pas la blessure, il la révèle</h3>
+        <p>Nous ne travaillons pas à faire disparaître les cicatrices d'un couple.
+        Nous travaillons à leur donner un sens visible, presque précieux —
+        la trace d'une histoire qui a tenu bon.</p>
+      </div>
+      <div class="cell reveal d3">
+        <p class="letter">ג</p>
+        <h3>Réparer n'est pas revenir en arrière</h3>
+        <p>On ne cherche pas à retrouver "comme avant". Le bayit — la maison —
+        qui se reconstruit après une tempête n'a jamais exactement les mêmes murs.
+        Elle a, souvent, de meilleures fondations.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- harmony divider: two mirrored arcs meeting in balance -->
+<div class="harmony-divider">
+  <svg viewBox="0 0 240 70" xmlns="http://www.w3.org/2000/svg">
+    <path class="illus-gold" d="M10 55 C 60 5, 100 5, 120 35" stroke-width="1.3"/>
+    <path class="illus-olive" d="M230 55 C 180 5, 140 5, 120 35" stroke-width="1.3"/>
+    <circle cx="120" cy="35" r="3.5" fill="none" class="illus-gold"/>
+  </svg>
+</div>
+
+<!-- 3. PARCOURS -->
+<section id="parcours" class="bg2">
+  <div class="wrap">
+    <div class="lead reveal">
+      <p class="eyebrow gold" style="margin-bottom:16px;">Le parcours</p>
+      <h2>Quatre saisons,<br><span class="italic gold">pas quatre séances.</span></h2>
+      <p class="desc">Chaque couple traverse ce chemin à son rythme. Voici les quatre temps
+      que nous reconnaissons, année après année, dans presque toutes les histoires.</p>
+    </div>
+
+    <div class="stage reveal">
+      <div class="name">La Tempête</div>
+      <div class="desc">Le moment où l'on vient nous voir. Souvent tard, parfois trop tard — jamais réellement.
+      On ne juge pas ce qui a mené ici. On écoute la tempête telle qu'elle est, sans se presser de la calmer.</div>
+      <div class="when eyebrow">Semaines 1–2</div>
+    </div>
+    <div class="stage reveal">
+      <div class="name">Le Seuil</div>
+      <div class="desc">Le moment où chacun accepte de regarder sa propre part — sans accusation,
+      sans se dissoudre non plus. C'est souvent le passage le plus délicat, et le plus honnête.</div>
+      <div class="when eyebrow">Mois 1–3</div>
+    </div>
+    <div class="stage reveal">
+      <div class="name">La Table</div>
+      <div class="desc">On s'assoit, enfin, l'un en face de l'autre plutôt que l'un contre l'autre.
+      On réapprend à se parler d'un endroit qui n'est ni la défense, ni l'attaque.</div>
+      <div class="when eyebrow">Mois 3–6</div>
+    </div>
+    <div class="stage reveal">
+      <div class="name">
+        <svg viewBox="0 0 40 34" xmlns="http://www.w3.org/2000/svg">
+          <path class="illus-gold" stroke-width="1.4" d="M4 34 L4 16 L20 3 L36 16 L36 34"/>
+          <path class="illus-gold" stroke-width="1.4" d="M17 34 L17 22 L23 22 L23 34"/>
+        </svg>
+        La Maison Neuve
+      </div>
+      <div class="desc">Le bayit reconstruit. Pas parfait, pas sans traces — mais habité à nouveau,
+      par deux personnes qui savent désormais comment le réparer elles-mêmes, la prochaine fois qu'il tremblera.</div>
+      <div class="when eyebrow">Au-delà</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. ACCOMPAGNEMENTS -->
+<section id="accompagnements">
+  <div class="wrap">
+    <div class="lead reveal">
+      <p class="eyebrow gold" style="margin-bottom:16px;">Les portes d'entrée</p>
+      <h2>Il n'y a pas une seule façon<br><span class="italic gold">de franchir le seuil.</span></h2>
+    </div>
+
+    <div class="grid2">
+      <div class="shard reveal">
+        <p class="eyebrow gold">Première porte</p>
+        <h3>La rencontre initiale</h3>
+        <p>Un temps pour poser, à deux ou séparément, ce qui pèse. Aucune obligation
+        de continuer — seulement l'espace pour dire, une première fois, ce qu'on n'ose pas dire à la maison.</p>
+      </div>
+      <div class="shard reveal d1">
+        <p class="eyebrow gold">Deuxième porte</p>
+        <h3>L'accompagnement conjugal</h3>
+        <p>Le cœur de notre travail. Un rythme régulier, hebdomadaire ou bimensuel,
+        sur la durée qu'il faut — ni plus, ni moins.</p>
+      </div>
+      <div class="shard reveal d2">
+        <p class="eyebrow gold">Troisième porte</p>
+        <h3>L'urgence, quand la tempête est forte</h3>
+        <p>Pour les moments où l'on sent que tout peut basculer. Un accès rapide,
+        des rendez-vous rapprochés, le temps de retrouver un sol stable.</p>
+      </div>
+      <div class="shard reveal d3">
+        <p class="eyebrow gold">Quatrième porte</p>
+        <h3>Avant le bayit — préparation au mariage</h3>
+        <p>Pour les couples qui n'ont pas encore de fissures, mais qui veulent
+        apprendre, dès le départ, comment on tient une maison à deux.</p>
+      </div>
+    </div>
+
+    <div class="shard shard-wide reveal">
+      <div class="third">
+        <p class="eyebrow gold">Une porte à part</p>
+        <h3 style="margin-top:12px;">La retraite intensive</h3>
+      </div>
+      <p class="two-third">Un week-end, hors du quotidien, pour les couples qui ont besoin de sortir
+      du rythme de la semaine pour vraiment se retrouver. Une immersion courte, mais souvent décisive.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. TÉMOIGNAGES -->
+<section id="temoignages" class="bg2">
+  <div class="wrap">
+    <div class="lead reveal">
+      <p class="eyebrow gold" style="margin-bottom:16px;">Des voix, pas des étoiles</p>
+      <h2>Fragments recueillis,<br><span class="italic gold">jamais mis en scène.</span></h2>
+    </div>
+
+    <div class="grid3b">
+      <div class="reveal">
+        <div class="shard-quote">
+          <p>« On est arrivés en pensant qu'il fallait choisir entre partir et
+          faire semblant. Personne ne nous avait dit qu'il existait une troisième option. »</p>
+        </div>
+        <p class="quote-attr eyebrow">R. &amp; D. — ensemble depuis 11 ans</p>
+      </div>
+      <div class="reveal d1 offset-up">
+        <div class="shard-quote">
+          <p>« Je pensais venir pour qu'on répare mon couple. J'en suis reparti
+          en ayant surtout réparé ma façon de me taire. »</p>
+        </div>
+        <p class="quote-attr eyebrow">M. — 34 ans</p>
+      </div>
+      <div class="reveal d2">
+        <div class="shard-quote">
+          <p>« La première séance, je n'ai presque rien dit. Six mois plus tard,
+          c'est moi qui n'arrivais plus à me taire — mais dans le bon sens. »</p>
+        </div>
+        <p class="quote-attr eyebrow">S. — 41 ans</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. ÉQUIPE -->
+<section id="equipe">
+  <div class="wrap">
+    <div class="lead reveal">
+      <p class="eyebrow gold" style="margin-bottom:16px;">L'équipe</p>
+      <h2>Des personnes,<br><span class="italic gold">avant d'être des titres.</span></h2>
+    </div>
+
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <div class="avatar"><svg width="34" height="34" viewBox="0 0 26 26"><path d="M2 22 C 8 18, 6 10, 13 8 C 20 6, 18 2, 24 2" class="crack-svg" stroke-linecap="round"/></svg></div>
+        <div>
+          <h3>Noa Elbaz</h3>
+          <p class="eyebrow gold" style="margin-bottom:14px;">Fondatrice · metapelet zougi</p>
+          <p>Après quinze ans à accompagner des couples entre Jérusalem et Paris,
+          Noa a fondé Chalom Bayit avec une conviction simple : on ne sauve pas
+          un couple en lui apprenant à ne plus se disputer, mais en lui apprenant
+          à se disputer sans se perdre.</p>
+        </div>
+      </div>
+      <div class="team-card reveal d1">
+        <div class="avatar"><svg width="34" height="34" viewBox="0 0 26 26"><path d="M2 22 C 8 18, 6 10, 13 8 C 20 6, 18 2, 24 2" class="crack-svg" stroke-linecap="round"/></svg></div>
+        <div>
+          <h3>David Cohen-Amar</h3>
+          <p class="eyebrow gold" style="margin-bottom:14px;">Thérapeute de couple &amp; famille</p>
+          <p>David travaille surtout avec les couples au bord de la rupture, ceux
+          qui pensent ne plus avoir de mots. Il en trouve souvent, avec eux,
+          qu'ils ne se savaient pas capables de dire.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. JOURNAL -->
+<section id="journal" class="bg2">
+  <div class="wrap">
+    <div class="lead reveal">
+      <p class="eyebrow gold" style="margin-bottom:16px;">Le journal</p>
+      <h2>Des réflexions,<br><span class="italic gold">pas des conseils.</span></h2>
+    </div>
+
+    <div class="grid3">
+      <a href="#" class="journal-card reveal">
+        <p class="eyebrow gold">Journal · 01</p>
+        <h3>Pourquoi le silence n'est pas toujours la paix</h3>
+        <p>Il y a des couples silencieux qui vont bien, et des couples silencieux
+        qui s'éteignent. La différence ne s'entend pas — elle se sent.</p>
+      </a>
+      <a href="#" class="journal-card reveal d1">
+        <p class="eyebrow gold">Journal · 02</p>
+        <h3>Ce que le kintsugi nous apprend sur les excuses</h3>
+        <p>Réparer à l'or, ce n'est pas dire "je suis désolé" une fois.
+        C'est décider, chaque jour, de continuer à tenir la pièce ensemble.</p>
+      </a>
+      <a href="#" class="journal-card reveal d2">
+        <p class="eyebrow gold">Journal · 03</p>
+        <h3>Le bayit n'est pas quatre murs</h3>
+        <p>On croit parfois qu'un couple qui va bien est un couple qui ne bouge plus.
+        C'est l'inverse : c'est un couple qui sait où aller, même quand tout change.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 8. CONTACT -->
+<section id="contact">
+  <svg class="hero-bg" style="opacity:.12;" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+    <path d="M100 900 C 160 700, 120 560, 220 460 C 300 380, 240 260, 320 100" class="tree-line" stroke-width="2"/>
+    <path d="M1100 900 C 1040 700, 1080 560, 980 460 C 900 380, 960 260, 880 100" class="tree-line" stroke-width="2"/>
+  </svg>
+
+  <div class="contact-wrap">
+    <div class="reveal" style="margin-bottom:64px;">
+      <div class="contact-illus">
+        <!-- harmony: two hands / two arcs meeting, echoing hero couple -->
+        <svg viewBox="0 0 200 90" xmlns="http://www.w3.org/2000/svg">
+          <path class="illus-gold" stroke-width="1.3" d="M6 70 C 40 20, 80 20, 100 46"/>
+          <path class="illus-olive" stroke-width="1.3" d="M194 70 C 160 20, 120 20, 100 46"/>
+          <circle cx="100" cy="46" r="3.5" fill="none" class="illus-gold"/>
+        </svg>
+      </div>
+      <p class="eyebrow gold" style="margin-bottom:16px;">Écrire, un premier pas</p>
+      <h2 style="margin-bottom:24px;">Vous n'avez pas<br><span class="italic gold">besoin d'être prêts.</span></h2>
+      <p class="desc">Écrivez-nous ce que vous voudriez que l'on sache avant de se rencontrer.
+      Pas de formulaire clinique — juste quelques mots, les vôtres.</p>
+    </div>
+
+    <form class="reveal" onsubmit="event.preventDefault(); this.querySelector('.form-thanks').classList.remove('hidden'); this.querySelector('.form-fields').classList.add('hidden');">
+      <div class="form-fields">
+        <div class="form-row">
+          <div>
+            <label class="eyebrow">Comment vous appeler</label>
+            <input type="text" placeholder="Votre prénom, ou vos deux prénoms">
+          </div>
+          <div>
+            <label class="eyebrow">Où vous joindre</label>
+            <input type="text" placeholder="Email ou téléphone">
+          </div>
+        </div>
+        <div class="field">
+          <label class="eyebrow">Ce que vous aimeriez que l'on sache</label>
+          <textarea rows="4" placeholder="Écrivez librement — il n'y a pas de bonne façon de commencer."></textarea>
+        </div>
+        <button type="submit" class="btn-gold eyebrow">Envoyer ces quelques mots</button>
+      </div>
+      <div class="form-thanks hidden">
+        <p class="thanks-title">Merci.</p>
+        <p class="thanks-body">Nous avons bien reçu vos mots. Nous revenons vers vous très vite, avec autant de soin que vous en avez mis à écrire.</p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <svg width="22" height="22" viewBox="0 0 26 26"><path d="M2 22 C 8 18, 6 10, 13 8 C 20 6, 18 2, 24 2" class="crack-svg" stroke-linecap="round"/></svg>
+      <span>Chalom Bayit</span>
+    </div>
+    <p class="eyebrow footer-dim">Confidentialité totale · Consultations en français, hébreu, anglais</p>
+    <p class="eyebrow footer-dim">© 2026</p>
+  </div>
+</footer>
+
+<script>
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  const seamFill = document.getElementById('seamFill');
+  const seamDot = document.getElementById('seamDot');
+  function updateSeam(){
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+    seamFill.style.height = pct + '%';
+    seamDot.style.top = pct + '%';
+  }
+  window.addEventListener('scroll', updateSeam, { passive: true });
+  window.addEventListener('resize', updateSeam);
+  updateSeam();
+</script>
+
+</body>
+</html>
